@@ -82,20 +82,20 @@ Task 0 is done. Task 1 step 5 and Task 5 onward deploy with the `amplify-admin` 
 **Interfaces:**
 - Produces: a git repo where `npx tsc --noEmit -p amplify` passes and `npm test` runs Vitest.
 
-- [ ] **Step 1: Copy the template in**
+- [x] **Step 1: Copy the template in**
 
 Run: `git clone --depth 1 https://github.com/aws-samples/amplify-vite-react-template <scratchpad>/template`, then copy everything except `.git/` into the project root without overwriting `docs/` or `HANDOFF.md`. Delete `amplify/auth/`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`.
 
-- [ ] **Step 2: Strip what the design doesn't use**
+- [x] **Step 2: Strip what the design doesn't use**
 
 `amplify/backend.ts`: `defineBackend({ data })` (no `auth`). `package.json`: name `clear-air-window`; remove `@aws-amplify/ui-react`; add devDependencies `vitest`, `aws-cdk-lib`, `constructs` and dependencies `@aws-sdk/client-dynamodb`, `@aws-sdk/lib-dynamodb`; add script `"test": "vitest run"`. `src/App.tsx`: placeholder `<main><h1>Clear Air Window</h1></main>` with no data client (the Todo model stays in the schema until Task 5).
 
-- [ ] **Step 3: Install and check**
+- [x] **Step 3: Install and check**
 
 Run: `npm install && npx tsc --noEmit -p amplify`
 Expected: no errors.
 
-- [ ] **Step 4: First commit**
+- [x] **Step 4: First commit**
 
 ```bash
 git init -b main
