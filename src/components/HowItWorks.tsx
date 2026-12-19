@@ -2,7 +2,7 @@ import type { Category } from '../../amplify/shared/air';
 import { CATEGORY_COLOURS } from '../aqi';
 
 const STEPS = [
-  ['We find your forecast square', 'Your spot is rounded to a square about 45 km wide, so everyone nearby shares one forecast.'],
+  ['We find your forecast point', 'Your spot goes to the nearest point on the forecast grid, about 45 km apart, so everyone nearby shares one forecast. A city on the line between two points, like Jaipur at 75.8°E, can get two different forecasts. The Today page shows which point you got.'],
   ['We read the air forecast', "The next 24 hours of PM2.5 and PM10 come from the CAMS model through Open-Meteo. Each square's forecast is kept for 3 hours."],
   ['Each hour gets an AQI', "Hourly PM levels go on CPCB's India AQI scale. It's an hourly estimate, not the official 24-hour AQI."],
   ['We pick your window', 'The cleanest 1 to 4 hours inside sensible hours for your activity: walks 6 AM to 10 PM, runs 5 AM to 9 PM, kids and elderly 7 AM to 8 PM.'],

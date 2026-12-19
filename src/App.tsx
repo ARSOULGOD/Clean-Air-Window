@@ -44,6 +44,23 @@ const LOC_MESSAGE: Record<Loc, string> = {
   failed: "Couldn't find your location. Search for a city instead.",
 };
 const pageOf = () => (window.location.hash === '#/how' ? 'how' : 'today');
+const coords = (lat: number, lon: number) =>
+  `${Math.abs(lat).toFixed(2)}°${lat < 0 ? 'S' : 'N'}, ${Math.abs(lon).toFixed(2)}°${lon < 0 ? 'W' : 'E'}`;
+
+// Names a just-detected position, e.g. "Malviya Nagar, Jaipur". BigDataCloud's free client API only
+// accepts fresh device coordinates from the browser, so it runs once here and the label is saved.
+async function nameOf(lat: number, lon: number): Promise<string | null> {
+  try {
+    const q = new URLSearchParams({ latitude: String(lat), longitude: String(lon), localityLanguage: 'en' });
+    const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?${q}`, { signal: AbortSignal.timeout(4000) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const parts = [j.locality, j.city, j.principalSubdivision].filter((s, i, a) => typeof s === 'string' && s && a.indexOf(s) === i);
+    return parts.slice(0, 2).join(', ') || null;
+  } catch {
+    return null;
+  }
+}
 
 function App() {
   const [saved] = useState(loadSaved);
@@ -66,7 +83,10 @@ function App() {
   const locate = useCallback(() => {
     if (!navigator.geolocation) return searchRef.current?.focus();
     navigator.geolocation.getCurrentPosition(
-      (p) => { setLoc(''); setPicked(null); setPlace({ lat: p.coords.latitude, lon: p.coords.longitude, label: 'Your location' }); },
+      async ({ coords: { latitude: lat, longitude: lon } }) => {
+        const name = await nameOf(lat, lon);
+        setLoc(''); setPicked(null); setPlace({ lat, lon, label: name ? `Near ${name}` : 'Your location' });
+      },
       (e) => { setLoc(e.code === e.PERMISSION_DENIED ? 'blocked' : 'failed'); searchRef.current?.focus(); },
       { timeout: 10000 },
     );
@@ -145,7 +165,10 @@ function App() {
             )}
             {result && shown && (
               <>
-                <p className="place-line">{shown.place.label} · updated {ago(result.fetchedAt)}</p>
+                <p className="place-line">
+                  <b>{shown.place.label}</b> at {coords(shown.place.lat, shown.place.lon)} · forecast point{' '}
+                  {coords(...(result.cellId.split(',').map(Number) as [number, number]))} · updated {ago(result.fetchedAt)}
+                </p>
                 <Scene hours={strip} sel={sel}>
                   <BestWindowCard activity={shown.activity} best={best} advice={result.advice} tomorrow={tomorrow} />
                 </Scene>
