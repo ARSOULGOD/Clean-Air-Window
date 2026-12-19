@@ -10,7 +10,7 @@ export function ActivityPicker({ activity, onChange }: { activity: Activity; onC
   return (
     <div role="group" aria-label="Activity" className="picker">
       {OPTIONS.map((o) => (
-        <button key={o.value} type="button" aria-pressed={activity === o.value} onClick={() => onChange(o.value)}>
+        <button key={o.value} type="button" className="pill" aria-pressed={activity === o.value} onClick={() => onChange(o.value)}>
           {o.label}
         </button>
       ))}

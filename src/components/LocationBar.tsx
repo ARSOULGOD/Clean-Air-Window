@@ -13,7 +13,8 @@ const search = async (name: string, india: boolean): Promise<Geo[]> => {
 };
 
 export function LocationBar(
-  { inputRef, onPick, onUseLocation }: { inputRef: RefObject<HTMLInputElement>; onPick: (p: Place) => void; onUseLocation: () => void },
+  { inputRef, onPick, onUseLocation, finding }:
+  { inputRef: RefObject<HTMLInputElement>; onPick: (p: Place) => void; onUseLocation: () => void; finding: boolean },
 ) {
   const [q, setQ] = useState('');
   const [items, setItems] = useState<Suggestion[]>([]);
@@ -52,15 +53,20 @@ export function LocationBar(
 
   return (
     <div className="location">
-      <button type="button" onClick={onUseLocation}>Use my location</button>
-      <label htmlFor="city-search">Search for a city</label>
-      <input id="city-search" ref={inputRef} type="search" value={q} onChange={(e) => { setQ(e.target.value); setNote(''); if (e.target.value.trim().length < 2) setItems([]); }} autoComplete="off" />
-      {note && <p>{note}</p>}
-      {name.length >= 2 && items.length > 0 && (
-        <ul className="suggestions">
-          {items.map((s) => <li key={s.id}><button type="button" onClick={() => pick(s)}>{s.text}</button></li>)}
-        </ul>
-      )}
+      <button type="button" className="pill" onClick={onUseLocation} aria-busy={finding}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+        <span className="label">{finding ? 'Finding you…' : 'Use my location'}</span>
+      </button>
+      <div className="search">
+        <label htmlFor="city-search">Or search for a city</label>
+        <input id="city-search" ref={inputRef} type="search" placeholder="Lucknow, Patna, Ludhiana" value={q} onChange={(e) => { setQ(e.target.value); setNote(''); if (e.target.value.trim().length < 2) setItems([]); }} autoComplete="off" />
+        {note && <p className="note">{note}</p>}
+        {name.length >= 2 && items.length > 0 && (
+          <ul className="suggestions">
+            {items.map((s) => <li key={s.id}><button type="button" onClick={() => pick(s)}>{s.text}</button></li>)}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

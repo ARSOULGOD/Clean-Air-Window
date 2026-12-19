@@ -1,11 +1,11 @@
 import type { Category } from '../amplify/shared/air';
 
-// Commonly used CPCB colours; fg chosen for contrast on each background.
-export const CATEGORY_COLOURS: Record<Category, { bg: string; fg: string }> = {
-  Good: { bg: '#00B050', fg: '#111111' },
-  Satisfactory: { bg: '#92D050', fg: '#111111' },
-  Moderate: { bg: '#FFFF00', fg: '#111111' },
-  Poor: { bg: '#FF9900', fg: '#111111' },
-  'Very Poor': { bg: '#FF0000', fg: '#FFFFFF' },
-  Severe: { bg: '#C00000', fg: '#FFFFFF' },
+// Commonly used CPCB colours; the category name is always printed next to them.
+export const CATEGORY_COLOURS: Record<Category, string> = {
+  Good: '#00B050',
+  Satisfactory: '#92D050',
+  Moderate: '#FFFF00',
+  Poor: '#FF9900',
+  'Very Poor': '#FF0000',
+  Severe: '#C00000',
 };
