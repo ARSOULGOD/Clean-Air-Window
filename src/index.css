@@ -85,9 +85,10 @@ summary { cursor: pointer; }
 .result { display: flex; flex-direction: column; gap: var(--space-4); }
 .result [role='alert'] { margin-bottom: var(--space-2); }
 .result.dimmed > * { opacity: var(--dimmed); }
-.card { min-height: 180px; }
+.card { min-height: 224px; }
 .skeleton { background: var(--border); border-radius: var(--radius); }
-.strip-skeleton { height: calc(120px + 4rem); }
+.card.skeleton { margin-top: calc(1.4em + var(--space-4)); } /* room for the "{label} · updated" line that appears with the result */
+.strip-skeleton { height: calc(120px + 4.5rem); }
 
 .legend { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); font-size: 0.8rem; }
 .swatch { display: inline-block; width: 12px; height: 12px; margin-right: var(--space-2); border: 1px solid var(--text); border-radius: 2px; vertical-align: middle; }

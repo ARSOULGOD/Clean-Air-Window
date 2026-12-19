@@ -465,7 +465,7 @@ Before this task, run `ui-consistency:finding-patterns` against the spec's "Scre
 
 ActivityPicker: three toggle buttons ("Walk", "Run", "Kids & elderly"), `aria-pressed`. BestWindowCard: heading "Best time to walk" / "to run" / "to go out", range via `formatRange`, "{category} · AQI up to {peakAqi}", the verdict as icon plus text ("Good to go", "Take care", "Limit time outside"), the advice line, background from `CATEGORY_COLOURS`, and "Tomorrow" before the range when `best.start`'s date is later than `hours[0].time`'s; with `best` null, the advice line only. HourlyStrip: 24 divs, height `max(4%, aqi / 5 %)`, colour by category, outlined when `start <= time < end`, `aria-label` "{formatHour(time)}, AQI {aqi}, {category}", hour labels under every 6th bar. Footer: "India AQI (hourly PM estimate)", a `<details>` "What's this?" with one line saying it's an hourly estimate from PM2.5 and PM10 on CPCB's scale, not the official 24-hour AQI, and "Data: CAMS via Open-Meteo · Places: GeoNames". Mobile-first CSS, one column, max width ~480 px.
 
-- [ ] **Step 3: Check**
+- [x] **Step 3: Check**
 
 Run: `npm run build` (expected: clean), then `npm run dev` with the sandbox up. In the in-app browser at 375×812 with location allowed: the card and 24 bars render; switching Walk → Run → Kids & elderly changes the window or the verdict; `read_page` shows the bar labels.
 
@@ -497,7 +497,7 @@ Loading: grey card and strip placeholders. Error: one sentence and a Retry butto
 
 `localStorage` key `caw:v1` holds `{ activity, place }`, read and written inside `try/catch`. A saved place is used on load instead of asking for location.
 
-- [ ] **Step 4: Check**
+- [x] **Step 4: Check**
 
 In the in-app browser: deny location and the search box gets focus; "Jaipur" lists suggestions and picking one shows a result; "London" still finds results; a reload keeps place and preset; with the network offline, the error and Retry appear and Retry recovers once back online.
 
