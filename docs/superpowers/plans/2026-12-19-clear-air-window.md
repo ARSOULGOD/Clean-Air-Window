@@ -370,15 +370,15 @@ git commit -m "Add forecast parsing and cache freshness rule"
 - Consumes: everything exported by Tasks 2–4.
 - Produces: query `getAirWindow(lat: Float!, lon: Float!, activity: Activity!): AirWindow`, schema as in the spec with `best: a.ref('Window')` (nullable). `backend.ts` exports `backend` and holds `table` (Task 6 adds a second function to it). Cache item: `{ cellId, timezone, utcOffsetSeconds, hours: HourAqi[], fetchedAt, lastRequestedAt, expiresAt }`, numbers in epoch seconds.
 
-- [ ] **Step 1: Function resource**
+- [x] **Step 1: Function resource**
 
 `defineFunction({ name: 'get-air-window', entry: './handler.ts', timeoutSeconds: 10, memoryMB: 256, resourceGroupName: 'data' })`, exported as `getAirWindow`.
 
-- [ ] **Step 2: Schema**
+- [x] **Step 2: Schema**
 
 Replace the Todo model in `amplify/data/resource.ts` with the spec's types and query. Keep `defaultAuthorizationMode: 'apiKey'` and `expiresInDays: 30`.
 
-- [ ] **Step 3: Table in `amplify/backend.ts`**
+- [x] **Step 3: Table in `amplify/backend.ts`**
 
 ```ts
 export const backend = defineBackend({ data, getAirWindow });
@@ -391,11 +391,11 @@ backend.getAirWindow.addEnvironment('CACHE_TABLE', table.tableName);
 ```
 The table sits in the function's own stack (the data stack, via `resourceGroupName`), which avoids the circular dependency the spec warns about.
 
-- [ ] **Step 4: Handler**
+- [x] **Step 4: Handler**
 
 `export const handler: Schema['getAirWindow']['functionHandler']`: `validateLocation` → `snapCell` → `GetCommand` on `CACHE_TABLE` → `getForecast(item, () => fetchForecast(cell, nowS), nowS)` → one `PutCommand` with the forecast plus `lastRequestedAt = nowS` and `expiresAt = nowS + 3 * 86400` → `nowLocal = localHourNow(Date.now(), forecast.utcOffsetSeconds)` → return `{ cellId, timezone, fetchedAt: ISO string of fetchedAt, stale, hours: next24h(...)` with `category: categoryOf(aqi)` added, `best: bestWindow(...)`, `advice: adviceFor(best, activity, nowLocal) }`.
 
-- [ ] **Step 5: Type-check and unit tests**
+- [x] **Step 5: Type-check and unit tests**
 
 Run: `npx tsc --noEmit -p amplify && npm test`
 Expected: no type errors; all tests PASS.
@@ -408,7 +408,7 @@ node -e 'const o=require("./amplify_outputs.json").data;fetch(o.url,{method:"POS
 ```
 Expected: `cellId` `"26.8,75.6"`, 24 `hours`, an `advice` string. A second run shows the same `fetchedAt` (served from cache), and the DynamoDB console shows item `26.8,75.6`. With `lat: 95` the response has the error "That location doesn't look right".
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add amplify package.json package-lock.json
@@ -424,11 +424,11 @@ git commit -m "Add getAirWindow query, Lambda and forecast cache"
 **Interfaces:**
 - Consumes: `table`, `backend` (Task 5); `fetchForecast` (Task 4); cache item shape (Task 5).
 
-- [ ] **Step 1: Resource and wiring**
+- [x] **Step 1: Resource and wiring**
 
 `defineFunction({ name: 'refresh-cells', entry: './handler.ts', schedule: 'every 1h', timeoutSeconds: 60, resourceGroupName: 'data' })`. In `backend.ts`, add it to `defineBackend`, `table.grantReadWriteData(...)` and `addEnvironment('CACHE_TABLE', table.tableName)`.
 
-- [ ] **Step 2: Handler**
+- [x] **Step 2: Handler**
 
 `Scan` with `FilterExpression: 'lastRequestedAt > :since AND fetchedAt < :old'` (`since = now − 24 h`, `old = now − 2 h`), following `LastEvaluatedKey`. For each item: rebuild the cell from `cellId` (`split(',')`), `fetchForecast`, `Put` back keeping `lastRequestedAt` and `expiresAt`. Catch per cell, `console.error` it and continue. Finish with `console.log('refreshed', ok, 'failed', failed)`.
 
@@ -437,7 +437,7 @@ git commit -m "Add getAirWindow query, Lambda and forecast cache"
 Run: `npx tsc --noEmit -p amplify`, wait for the sandbox to redeploy. In the DynamoDB console set item `26.8,75.6`'s `fetchedAt` to `0`; in the Lambda console run `refresh-cells` with a test event.
 Expected: the log shows `refreshed 1 failed 0`, the item's `fetchedAt` is now; the EventBridge rule is listed under the function's triggers.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add amplify
@@ -457,11 +457,11 @@ Before this task, run `ui-consistency:finding-patterns` against the spec's "Scre
 - Consumes: `generateClient<Schema>()` and `client.queries.getAirWindow({ lat, lon, activity })`; `formatRange`, `formatHour`, `Category`, `Activity` from `amplify/shared/air.ts`.
 - Produces: `src/aqi.ts` exports `CATEGORY_COLOURS: Record<Category, { bg: string; fg: string }>`. Defaults (commonly used CPCB colours, to be confirmed against a CPCB page as the spec asks): Good `#00B050`, Satisfactory `#92D050`, Moderate `#FFFF00`, Poor `#FF9900`, Very Poor `#FF0000`, Severe `#C00000`; `fg` white on red and maroon, near-black otherwise.
 
-- [ ] **Step 1: App and query**
+- [x] **Step 1: App and query**
 
 `App.tsx` holds `activity` (default `WALK`), `place: { lat, lon, label } | null`, the result and `status`. On load, ask `navigator.geolocation`; on success the place is `{ ..., label: 'Your location' }`. Any change to activity or place reruns the query.
 
-- [ ] **Step 2: Components**
+- [x] **Step 2: Components**
 
 ActivityPicker: three toggle buttons ("Walk", "Run", "Kids & elderly"), `aria-pressed`. BestWindowCard: heading "Best time to walk" / "to run" / "to go out", range via `formatRange`, "{category} · AQI up to {peakAqi}", the verdict as icon plus text ("Good to go", "Take care", "Limit time outside"), the advice line, background from `CATEGORY_COLOURS`, and "Tomorrow" before the range when `best.start`'s date is later than `hours[0].time`'s; with `best` null, the advice line only. HourlyStrip: 24 divs, height `max(4%, aqi / 5 %)`, colour by category, outlined when `start <= time < end`, `aria-label` "{formatHour(time)}, AQI {aqi}, {category}", hour labels under every 6th bar. Footer: "India AQI (hourly PM estimate)", a `<details>` "What's this?" with one line saying it's an hourly estimate from PM2.5 and PM10 on CPCB's scale, not the official 24-hour AQI, and "Data: CAMS via Open-Meteo · Places: GeoNames". Mobile-first CSS, one column, max width ~480 px.
 
@@ -469,7 +469,7 @@ ActivityPicker: three toggle buttons ("Walk", "Run", "Kids & elderly"), `aria-pr
 
 Run: `npm run build` (expected: clean), then `npm run dev` with the sandbox up. In the in-app browser at 375×812 with location allowed: the card and 24 bars render; switching Walk → Run → Kids & elderly changes the window or the verdict; `read_page` shows the bar labels.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add -A src public
@@ -485,15 +485,15 @@ git commit -m "Add the one-screen answer: card, strip, presets"
 **Interfaces:**
 - Consumes: Task 7's `App` state and components.
 
-- [ ] **Step 1: LocationBar**
+- [x] **Step 1: LocationBar**
 
 "Use my location" button and a search box. After 300 ms without typing and at least 2 characters, fetch `https://geocoding-api.open-meteo.com/v1/search?name={q}&count=5&language=en&format=json&countryCode=IN`; if `results` is missing or empty, fetch again without `countryCode`. Show up to 5 as "{name}, {admin1}, {country}"; picking one sets the place with label "{name} area". When geolocation is denied or unavailable, focus the search box.
 
-- [ ] **Step 2: States**
+- [x] **Step 2: States**
 
 Loading: grey card and strip placeholders. Error: one sentence and a Retry button; show "That location doesn't look right" when the error message says so, otherwise the `UNAVAILABLE` text. Always show "{label} · updated {N} min ago" (hours once N ≥ 60) from `fetchedAt`.
 
-- [ ] **Step 3: Memory**
+- [x] **Step 3: Memory**
 
 `localStorage` key `caw:v1` holds `{ activity, place }`, read and written inside `try/catch`. A saved place is used on load instead of asking for location.
 
@@ -501,7 +501,7 @@ Loading: grey card and strip placeholders. Error: one sentence and a Retry butto
 
 In the in-app browser: deny location and the search box gets focus; "Jaipur" lists suggestions and picking one shows a result; "London" still finds results; a reload keeps place and preset; with the network offline, the error and Retry appear and Retry recovers once back online.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src
