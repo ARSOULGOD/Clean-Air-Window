@@ -143,3 +143,43 @@ export function adviceFor(best: BestWindow | null, activity: Activity, nowLocal:
     ? '' : ` Avoid ${formatHour(best.worstTime)}, the worst hour.`;
   return `Even the cleanest time ${day} is ${best.category} (AQI up to ${best.peakAqi}). If you must go out, go ${range} with an N95 mask and keep it brief.${avoid}`;
 }
+
+export interface Forecast { timezone: string; utcOffsetSeconds: number; fetchedAt: number; hours: HourAqi[] } // fetchedAt: epoch s
+export const UNAVAILABLE = 'Air-quality data is unavailable right now, try again in a minute';
+
+export function forecastUrl(cell: Cell): string {
+  const [lat, lon] = cell.id.split(',');
+  return `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=pm2_5,pm10&forecast_days=2&timezone=auto`;
+}
+
+export function parseForecast(json: unknown, fetchedAt: number): Forecast {
+  const j = json as { timezone?: unknown; utc_offset_seconds?: unknown; hourly?: { time?: unknown; pm2_5?: unknown; pm10?: unknown } } | null;
+  const h = j?.hourly;
+  if (typeof j?.timezone !== 'string' || typeof j.utc_offset_seconds !== 'number'
+    || !Array.isArray(h?.time) || !Array.isArray(h.pm2_5) || !Array.isArray(h.pm10)) throw new Error('Unexpected forecast shape');
+  const hours: HourAqi[] = [];
+  const { time: times, pm2_5, pm10: pm10s } = h as { time: string[]; pm2_5: unknown[]; pm10: unknown[] };
+  times.forEach((time, i) => {
+    const pm25 = pm2_5[i], pm10 = pm10s[i];
+    // a gap is dropped, never AQI 0, or it would look like the cleanest hour
+    if (typeof pm25 === 'number' && typeof pm10 === 'number' && Number.isFinite(pm25) && Number.isFinite(pm10)) hours.push({ time, pm25, pm10, aqi: indianAqi(pm25, pm10) });
+  });
+  return { timezone: j.timezone, utcOffsetSeconds: j.utc_offset_seconds, fetchedAt, hours };
+}
+
+export async function fetchForecast(cell: Cell, nowS: number): Promise<Forecast> {
+  const res = await fetch(forecastUrl(cell), { signal: AbortSignal.timeout(5000) });
+  if (!res.ok) throw new Error(`Open-Meteo returned ${res.status}`);
+  return parseForecast(await res.json(), nowS);
+}
+
+export async function getForecast(cached: Forecast | undefined, fetchFresh: () => Promise<Forecast>, nowS: number):
+  Promise<{ forecast: Forecast; stale: boolean }> {
+  if (cached && nowS - cached.fetchedAt < 3 * 3600) return { forecast: cached, stale: false };
+  try {
+    return { forecast: await fetchFresh(), stale: false };
+  } catch {
+    if (cached) return { forecast: cached, stale: true };
+    throw new Error(UNAVAILABLE);
+  }
+}

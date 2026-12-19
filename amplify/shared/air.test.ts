@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { snapCell, indianAqi, categoryOf, validateLocation, localHourNow, next24h, bestWindow, formatHour, formatRange, adviceFor } from './air';
-import type { Activity, BestWindow, HourAqi } from './air';
+import { describe, it, expect, vi } from 'vitest';
+import { snapCell, indianAqi, categoryOf, validateLocation, localHourNow, next24h, bestWindow, formatHour, formatRange, adviceFor, parseForecast, forecastUrl, getForecast, UNAVAILABLE } from './air';
+import type { Activity, BestWindow, Forecast, HourAqi } from './air';
 
 describe('snapCell', () => {
   it('snaps Jaipur', () => expect(snapCell(26.9124, 75.7873)).toEqual({ lat: 26.8, lon: 75.6, id: '26.8,75.6' }));
@@ -89,4 +89,30 @@ describe('adviceFor', () => {
     'Even the cleanest time today is Severe (AQI up to 500). If you must go out, go 6–10 AM with an N95 mask and keep it brief.'));
   it('no window', () => expect(adviceFor(null, 'WALK', today)).toBe(
     'Not enough forecast data for this area right now. Try again later.'));
+});
+
+describe('forecast', () => {
+  const sample = { timezone: 'Asia/Kolkata', utc_offset_seconds: 19800, hourly: {
+    time: ['2026-12-19T00:00', '2026-12-19T01:00', '2026-12-19T02:00'], pm2_5: [71.2, null, 60.5], pm10: [71.9, 65.4, null] } };
+  it('parses and drops any hour with a null PM value', () => expect(parseForecast(sample, 1000)).toEqual({
+    timezone: 'Asia/Kolkata', utcOffsetSeconds: 19800, fetchedAt: 1000,
+    hours: [{ time: '2026-12-19T00:00', pm25: 71.2, pm10: 71.9, aqi: 137 }] }));
+  it('rejects a wrong shape', () => expect(() => parseForecast({ error: true }, 0)).toThrow());
+  it('builds the spec URL', () => expect(forecastUrl(snapCell(26.9124, 75.7873))).toBe(
+    'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=26.8&longitude=75.6&hourly=pm2_5,pm10&forecast_days=2&timezone=auto'));
+
+  const old: Forecast = { timezone: 'Asia/Kolkata', utcOffsetSeconds: 19800, fetchedAt: 0, hours: [] };
+  it('uses a cache under 3 h old without fetching', async () => {
+    const fresh = vi.fn();
+    expect(await getForecast(old, fresh, 3 * 3600 - 1)).toEqual({ forecast: old, stale: false });
+    expect(fresh).not.toHaveBeenCalled();
+  });
+  it('refetches at 3 h', async () => {
+    const f = { ...old, fetchedAt: 10800 };
+    expect(await getForecast(old, async () => f, 10800)).toEqual({ forecast: f, stale: false });
+  });
+  it('serves the old cache as stale when the fetch fails', async () =>
+    expect(await getForecast(old, async () => { throw new Error('timeout'); }, 99999)).toEqual({ forecast: old, stale: true }));
+  it('throws the unavailable message with no cache', async () =>
+    await expect(getForecast(undefined, async () => { throw new Error('500'); }, 0)).rejects.toThrow(UNAVAILABLE));
 });
