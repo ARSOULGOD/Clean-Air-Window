@@ -126,7 +126,7 @@ export function categoryOf(aqi: number): Category;
 export function validateLocation(lat: number, lon: number): void; // throws Error("That location doesn't look right")
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 The test file imports `describe, it, expect, vi` from `vitest` and everything it uses from `./air` (Tasks 3 and 4 extend both lists).
 
@@ -155,21 +155,21 @@ describe('validateLocation', () => {
 });
 ```
 
-- [ ] **Step 2: Run to see them fail**
+- [x] **Step 2: Run to see them fail**
 
 Run: `npx vitest run amplify/shared`
 Expected: FAIL, cannot resolve `./air`.
 
-- [ ] **Step 3: Implement in `amplify/shared/air.ts`**
+- [x] **Step 3: Implement in `amplify/shared/air.ts`**
 
 Breakpoints from the spec: PM2.5 `[0, 30, 60, 90, 120, 250, 380]`, PM10 `[0, 50, 100, 250, 350, 430, 510]`, index `[0, 50, 100, 200, 300, 400, 500]`. Linear interpolation inside the band, 500 above the last breakpoint, `Math.round`. Cell: `Math.round(x / 0.4) * 0.4`, each part printed with `toFixed(1)` (normalise `-0` to `0`), id `"{lat},{lon}"`, and `lat`/`lon` are the printed values as numbers.
 
-- [ ] **Step 4: Run to see them pass**
+- [x] **Step 4: Run to see them pass**
 
 Run: `npx vitest run amplify/shared`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add amplify/shared
@@ -200,7 +200,7 @@ export function adviceFor(best: BestWindow | null, activity: Activity, nowLocal:
 ```
 `PRESETS`: WALK `{ 6, 22, 200, 400 }`, RUN `{ 5, 21, 100, 300 }`, SENSITIVE `{ 7, 20, 50, 200 }`. Verdict: peak ≤ `goMax` is GO, ≤ `careMax` is TAKE_CARE, otherwise LIMIT_TIME.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // 48 hours from 2026-12-20T00:00; AQI from the map, otherwise `base`
@@ -264,12 +264,12 @@ it('advice: no window', () => expect(adviceFor(null, 'WALK', today)).toBe(
   'Not enough forecast data for this area right now. Try again later.'));
 ```
 
-- [ ] **Step 2: Run to see them fail**
+- [x] **Step 2: Run to see them fail**
 
 Run: `npx vitest run amplify/shared`
 Expected: the new tests FAIL (functions not exported); Task 2's still pass.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `bestWindow` follows the spec's steps 1–6 with the calls above: filter with `next24h`, keep allowed hours, return `null` if fewer than 6, pick the minimum (earliest on ties), widen to the allowed hour exactly one hour before or after the window edge while its AQI ≤ `max(best * 1.1, best + 20)` and the window is under 4 hours, `dayAvg` over the allowed hours, `worstTime` the highest allowed hour (earliest on ties). Do time arithmetic by parsing `time + ':00Z'` as UTC and printing back with `toISOString().slice(0, 16)`, so no local time zone is involved. Advice templates (GO nouns: WALK "a walk", RUN "a run", SENSITIVE "going out"; TAKE_CARE tails: WALK "Keep it short; a well-fitted N95 mask helps.", RUN "Swap for a brisk walk or keep it under 30 minutes.", SENSITIVE "Keep outdoor time short and away from busy roads."):
 
@@ -282,12 +282,12 @@ null        Not enough forecast data for this area right now. Try again later.
 
 `{day}` is "tomorrow" when `best.start`'s date is later than `nowLocal`'s, otherwise "today"; `[tomorrow ]` follows the same rule. The "Avoid" sentence appears only when `worstTime` is outside `[start, end)`.
 
-- [ ] **Step 4: Run to see them pass**
+- [x] **Step 4: Run to see them pass**
 
 Run: `npx vitest run amplify/shared`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add amplify/shared
@@ -313,7 +313,7 @@ export function getForecast(cached: Forecast | undefined, fetchFresh: () => Prom
   Promise<{ forecast: Forecast; stale: boolean }>;
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 const sample = { timezone: 'Asia/Kolkata', utc_offset_seconds: 19800, hourly: {
@@ -341,19 +341,19 @@ it('throws the unavailable message with no cache', async () =>
   await expect(getForecast(undefined, async () => { throw new Error('500'); }, 0)).rejects.toThrow(UNAVAILABLE));
 ```
 
-- [ ] **Step 2: Run to see them fail**
+- [x] **Step 2: Run to see them fail**
 
 Run: `npx vitest run amplify/shared`
 Expected: the new tests FAIL.
 
-- [ ] **Step 3: Implement** the four functions with the signatures above. `forecastUrl` uses the cell's printed values (`id` parts).
+- [x] **Step 3: Implement** the four functions with the signatures above. `forecastUrl` uses the cell's printed values (`id` parts).
 
-- [ ] **Step 4: Run to see them pass**
+- [x] **Step 4: Run to see them pass**
 
 Run: `npx vitest run amplify/shared`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add amplify/shared
