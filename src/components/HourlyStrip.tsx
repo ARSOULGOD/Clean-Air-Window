@@ -23,6 +23,11 @@ export function HourlyStrip({ hours, start, end }: { hours: Hour[]; start?: stri
           </div>
         ))}
       </div>
+      <ul className="legend">
+        {(Object.keys(CATEGORY_COLOURS) as Category[]).filter((c) => hours.some((h) => h.category === c)).map((c) => (
+          <li key={c}><span className="swatch" style={{ background: CATEGORY_COLOURS[c].bg }} aria-hidden="true" />{c}</li>
+        ))}
+      </ul>
     </section>
   );
 }

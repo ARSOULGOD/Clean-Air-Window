@@ -35,7 +35,7 @@ h1, h2, p { margin: 0; }
 h1 { font-size: 1.5rem; }
 h2 { font-size: 1.125rem; }
 
-button:focus-visible, summary:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 
 .picker { display: flex; gap: var(--space-2); }
 .picker button {
@@ -63,3 +63,28 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--text); ou
 
 footer { display: flex; flex-direction: column; gap: var(--space-2); font-size: 0.8rem; color: var(--muted); }
 summary { cursor: pointer; }
+
+.location { display: flex; flex-direction: column; gap: var(--space-2); }
+.location label { font-size: 0.8rem; color: var(--muted); }
+.location input { min-height: 44px; padding: var(--space-2); border: 2px solid var(--border); border-radius: var(--radius); font: inherit; }
+.location button, .result button {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.suggestions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.suggestions button { width: 100%; }
+
+.result { display: flex; flex-direction: column; gap: var(--space-4); }
+.result [role='alert'] { margin-bottom: var(--space-2); }
+.card { min-height: 180px; }
+.skeleton { background: var(--border); border-radius: var(--radius); }
+.strip-skeleton { height: calc(120px + 4rem); }
+
+.legend { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); font-size: 0.8rem; }
+.swatch { display: inline-block; width: 12px; height: 12px; margin-right: var(--space-2); border: 1px solid var(--text); border-radius: 2px; vertical-align: middle; }

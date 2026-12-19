@@ -1,30 +1,62 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { generateClient } from 'aws-amplify/data';
 import type { Schema } from '../amplify/data/resource';
-import type { Activity } from '../amplify/shared/air';
+import { UNAVAILABLE, type Activity } from '../amplify/shared/air';
 import { ActivityPicker } from './components/ActivityPicker';
 import { BestWindowCard, type Best } from './components/BestWindowCard';
 import { HourlyStrip, type Hour } from './components/HourlyStrip';
 import { Footer } from './components/Footer';
+import { LocationBar, type Place } from './components/LocationBar';
 
 const client = generateClient<Schema>();
 
-type Place = { lat: number; lon: number; label: string };
+const STORE = 'caw:v1';
+const ACTIVITIES: Activity[] = ['WALK', 'RUN', 'SENSITIVE'];
+
+function loadSaved(): { activity: Activity; place: Place | null } {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) ?? 'null');
+    const p = s?.place;
+    const ok = p && typeof p.lat === 'number' && typeof p.lon === 'number' && typeof p.label === 'string';
+    return { activity: ACTIVITIES.includes(s?.activity) ? s.activity : 'WALK', place: ok ? p : null };
+  } catch {
+    return { activity: 'WALK', place: null };
+  }
+}
+
+const messageOf = (e: unknown): string =>
+  e instanceof Error ? e.message : (e as { errors?: { message?: string }[] } | null)?.errors?.[0]?.message ?? '';
+const toError = (m: string) => (m.includes("That location doesn't look right") ? "That location doesn't look right" : UNAVAILABLE);
+
+function ago(fetchedAt: string) {
+  const n = Math.floor((Date.now() - Date.parse(fetchedAt)) / 60000);
+  return n < 1 ? 'just now' : n < 60 ? `${n} min ago` : `${Math.floor(n / 60)} h ago`;
+}
 type AirWindow = NonNullable<Awaited<ReturnType<typeof client.queries.getAirWindow>>['data']>;
 
 function App() {
-  const [activity, setActivity] = useState<Activity>('WALK');
-  const [place, setPlace] = useState<Place | null>(null);
-  const [geoFailed, setGeoFailed] = useState(false);
+  const [saved] = useState(loadSaved);
+  const [activity, setActivity] = useState<Activity>(saved.activity);
+  const [place, setPlace] = useState<Place | null>(saved.place);
+  const [attempt, setAttempt] = useState(0);
   const [done, setDone] = useState<{ key: string; data?: AirWindow; error?: string } | null>(null);
   const latest = useRef(0);
+  const searchRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    navigator.geolocation?.getCurrentPosition(
+  const locate = useCallback(() => {
+    if (!navigator.geolocation) return searchRef.current?.focus();
+    navigator.geolocation.getCurrentPosition(
       (p) => setPlace({ lat: p.coords.latitude, lon: p.coords.longitude, label: 'Your location' }),
-      () => setGeoFailed(true),
+      () => searchRef.current?.focus(),
+      { timeout: 10000 },
     );
   }, []);
+
+  useEffect(() => { if (!saved.place) locate(); }, [saved.place, locate]);
+
+  useEffect(() => {
+    try { localStorage.setItem(STORE, JSON.stringify({ activity, place })); } catch { /* storage unavailable */ }
+  }, [activity, place]);
 
   const key = place ? `${place.lat},${place.lon},${activity}` : '';
 
@@ -33,11 +65,12 @@ function App() {
     const id = ++latest.current; // ignore responses from superseded requests
     const finish = (r: { data?: AirWindow; error?: string }) => { if (id === latest.current) setDone({ key, ...r }); };
     client.queries.getAirWindow({ lat: place.lat, lon: place.lon, activity })
-      .then(({ data, errors }) => finish(data ? { data } : { error: errors?.[0]?.message ?? 'Something went wrong' }))
-      .catch((e) => finish({ error: e instanceof Error ? e.message : 'Something went wrong' }));
-  }, [place, activity, key]);
+      .then(({ data, errors }) => finish(data ? { data } : { error: toError(messageOf({ errors })) }))
+      .catch((e) => finish({ error: toError(messageOf(e)) }));
+  }, [place, activity, key, attempt]);
 
   const current = done?.key === key ? done : null;
+  const loading = !!place && !current;
   const result = current?.data;
   const hours = (result?.hours ?? []).filter((h) => h != null) as Hour[];
   const best = (result?.best ?? null) as Best | null;
@@ -48,16 +81,29 @@ function App() {
       <header>
         <h1>Clear Air Window</h1>
       </header>
+      <LocationBar inputRef={searchRef} onPick={setPlace} onUseLocation={locate} />
       <ActivityPicker activity={activity} onChange={setActivity} />
-      {!place && geoFailed && <p>We need your location to find the cleanest hours.</p>}
-      {place && !current && <p>Loading…</p>}
-      {current?.error && <p>{current.error}</p>}
-      {result && (
-        <>
-          <BestWindowCard activity={activity} best={best} advice={result.advice} tomorrow={tomorrow} />
-          <HourlyStrip hours={hours.slice(0, 24)} start={best?.start} end={best?.end} />
-        </>
-      )}
+      <div className="result" aria-busy={loading}>
+        {loading && (
+          <>
+            <div className="card skeleton" aria-hidden="true" />
+            <div className="strip-skeleton skeleton" aria-hidden="true" />
+          </>
+        )}
+        {current?.error && (
+          <div>
+            <p role="alert">{current.error}</p>
+            <button type="button" onClick={() => { setDone(null); setAttempt((n) => n + 1); }}>Retry</button>
+          </div>
+        )}
+        {result && place && (
+          <>
+            <p>{place.label} · updated {ago(result.fetchedAt)}</p>
+            <BestWindowCard activity={activity} best={best} advice={result.advice} tomorrow={tomorrow} />
+            <HourlyStrip hours={hours.slice(0, 24)} start={best?.start} end={best?.end} />
+          </>
+        )}
+      </div>
       <Footer />
     </main>
   );
