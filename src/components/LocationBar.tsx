@@ -17,24 +17,26 @@ export function LocationBar(
 ) {
   const [q, setQ] = useState('');
   const [items, setItems] = useState<Suggestion[]>([]);
+  const [note, setNote] = useState('');
   const latest = useRef(0);
   const name = q.trim();
 
   useEffect(() => {
-    if (name.length < 2) return;
     const id = ++latest.current; // a response for an older query is ignored
+    if (name.length < 2) return;
     const t = setTimeout(async () => {
       try {
         let found = await search(name, true);
         if (found.length === 0) found = await search(name, false);
         if (id !== latest.current) return;
+        setNote(found.length === 0 ? 'No places found.' : '');
         setItems(found.slice(0, 5).map((g) => ({
           id: g.id,
           text: [g.name, g.admin1, g.country].filter(Boolean).join(', '),
           place: { lat: g.latitude, lon: g.longitude, label: `${g.name} area` },
         })));
       } catch {
-        if (id === latest.current) setItems([]);
+        if (id === latest.current) { setItems([]); setNote('Search is unavailable right now.'); }
       }
     }, 300);
     return () => clearTimeout(t);
@@ -44,6 +46,7 @@ export function LocationBar(
     latest.current++;
     setItems([]);
     setQ('');
+    setNote('');
     onPick(s.place);
   };
 
@@ -51,7 +54,8 @@ export function LocationBar(
     <div className="location">
       <button type="button" onClick={onUseLocation}>Use my location</button>
       <label htmlFor="city-search">Search for a city</label>
-      <input id="city-search" ref={inputRef} type="search" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" />
+      <input id="city-search" ref={inputRef} type="search" value={q} onChange={(e) => { setQ(e.target.value); setNote(''); if (e.target.value.trim().length < 2) setItems([]); }} autoComplete="off" />
+      {note && <p>{note}</p>}
       {name.length >= 2 && items.length > 0 && (
         <ul className="suggestions">
           {items.map((s) => <li key={s.id}><button type="button" onClick={() => pick(s)}>{s.text}</button></li>)}

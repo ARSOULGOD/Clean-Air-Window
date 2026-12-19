@@ -56,6 +56,10 @@ describe('bestWindow', () => {
     expect(b.start).toBe('2026-12-21T08:00');
     expect(adviceFor(b, 'WALK', '2026-12-20T23:00')).toBe('Best time for a walk: tomorrow 8–9 AM (Satisfactory).');
   });
+  it('ignores a cleaner hour before now', () =>
+    expect(bestWindow(hrs({ 7: 10, 9: 100 }), 'WALK', '2026-12-20T08:00')!.start).toBe('2026-12-20T09:00'));
+  it('WALK excludes hour 22', () =>
+    expect(bestWindow(hrs({ 22: 1 }), 'WALK', midnight)!.start).not.toBe('2026-12-20T22:00'));
   it('never reports a negative % cleaner', () =>
     expect(bestWindow(hrs({ 8: 115 }, 100), 'WALK', midnight)!.cleanerThanAvgPct).toBe(0));
   it('returns null with fewer than 6 allowed hours of data', () =>

@@ -9,6 +9,8 @@
   --surface: #ffffff;
   --background: #f3f4f6;
   --border: #c4c7cc;
+  --bar-edge: rgba(0, 0, 0, 0.25);
+  --dimmed: 0.5;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -57,7 +59,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px 
 .strip { display: flex; gap: 2px; margin-top: var(--space-2); }
 .col { flex: 1; min-width: 0; }
 .track { height: 120px; display: flex; align-items: flex-end; }
-.bar { width: 100%; border-radius: 2px; }
+.bar { width: 100%; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--bar-edge); }
 .bar.in-window { outline: 2px solid var(--text); outline-offset: 1px; }
 .tick { display: block; height: 1.2em; font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
 
@@ -82,6 +84,7 @@ summary { cursor: pointer; }
 
 .result { display: flex; flex-direction: column; gap: var(--space-4); }
 .result [role='alert'] { margin-bottom: var(--space-2); }
+.result.dimmed > * { opacity: var(--dimmed); }
 .card { min-height: 180px; }
 .skeleton { background: var(--border); border-radius: var(--radius); }
 .strip-skeleton { height: calc(120px + 4rem); }
