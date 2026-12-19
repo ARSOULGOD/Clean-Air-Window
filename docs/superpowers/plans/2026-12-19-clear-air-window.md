@@ -519,7 +519,7 @@ git commit -m "Add city search, loading/error/stale states and memory"
 **Files:**
 - Modify: `README.md` (replace the template's)
 
-- [ ] **Step 1:** Write the README: the problem, how it works (the spec's architecture diagram), where AWS fits (one line per service), AI tools used (Arnav fills in the specifics), credits (Open-Meteo, CAMS, GeoNames; CPCB breakpoints), how to run locally.
+- [x] **Step 1:** Write the README: the problem, how it works (the spec's architecture diagram), where AWS fits (one line per service), AI tools used (Arnav fills in the specifics), credits (Open-Meteo, CAMS, GeoNames; CPCB breakpoints), how to run locally.
 - [ ] **Step 2:** Commit, ask Arnav, push.
 - [ ] **Step 3 (Arnav):** Video under 3:00 following the spec's outline, YouTube unlisted, link opened in a signed-out browser; submit through the WinterHacks form.
 - [ ] **Check:** every box of the spec's submission checklist is ticked.
