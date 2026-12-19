@@ -1,6 +1,13 @@
 import { defineBackend } from '@aws-amplify/backend';
+import { RemovalPolicy, Stack } from 'aws-cdk-lib';
+import { AttributeType, BillingMode, Table } from 'aws-cdk-lib/aws-dynamodb';
 import { data } from './data/resource';
+import { getAirWindow } from './functions/get-air-window/resource';
 
-defineBackend({
-  data,
-});
+export const backend = defineBackend({ data, getAirWindow });
+const fn = backend.getAirWindow.resources.lambda;
+export const table = new Table(Stack.of(fn), 'ForecastCache', {
+  partitionKey: { name: 'cellId', type: AttributeType.STRING },
+  billingMode: BillingMode.PAY_PER_REQUEST, timeToLiveAttribute: 'expiresAt', removalPolicy: RemovalPolicy.DESTROY });
+table.grantReadWriteData(fn);
+backend.getAirWindow.addEnvironment('CACHE_TABLE', table.tableName);
