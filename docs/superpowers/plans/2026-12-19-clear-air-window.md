@@ -103,7 +103,7 @@ git add -A
 git commit -m "Start from the Amplify Gen 2 React + Vite template"
 ```
 
-- [ ] **Step 5 (once Task 0 is done): Start the sandbox**
+- [x] **Step 5 (once Task 0 is done): Start the sandbox**
 
 Run in the background: `npx ampx sandbox --profile amplify-admin`
 Expected: deploy finishes and `amplify_outputs.json` appears. If it reports that `ap-south-1` isn't bootstrapped, follow the link it prints, or run `npx aws-cdk@latest bootstrap aws://<account-id>/ap-south-1 --profile amplify-admin`, then restart. Then `npm run dev` serves the placeholder page.
@@ -400,7 +400,7 @@ The table sits in the function's own stack (the data stack, via `resourceGroupNa
 Run: `npx tsc --noEmit -p amplify && npm test`
 Expected: no type errors; all tests PASS.
 
-- [ ] **Step 6: Query the deployed API**
+- [x] **Step 6: Query the deployed API**
 
 Wait for the sandbox to redeploy, then run:
 ```bash
@@ -432,7 +432,7 @@ git commit -m "Add getAirWindow query, Lambda and forecast cache"
 
 `Scan` with `FilterExpression: 'lastRequestedAt > :since AND fetchedAt < :old'` (`since = now − 24 h`, `old = now − 2 h`), following `LastEvaluatedKey`. For each item: rebuild the cell from `cellId` (`split(',')`), `fetchForecast`, `Put` back keeping `lastRequestedAt` and `expiresAt`. Catch per cell, `console.error` it and continue. Finish with `console.log('refreshed', ok, 'failed', failed)`.
 
-- [ ] **Step 3: Check it runs**
+- [x] **Step 3: Check it runs** (Done 19 Dec: refreshed 1 failed 0. Amplify schedules it with EventBridge Scheduler, `cron(0 */1 * * ? *)` UTC, not an EventBridge rule.)
 
 Run: `npx tsc --noEmit -p amplify`, wait for the sandbox to redeploy. In the DynamoDB console set item `26.8,75.6`'s `fetchedAt` to `0`; in the Lambda console run `refresh-cells` with a test event.
 Expected: the log shows `refreshed 1 failed 0`, the item's `fetchedAt` is now; the EventBridge rule is listed under the function's triggers.
@@ -510,7 +510,7 @@ git commit -m "Add city search, loading/error/stale states and memory"
 
 ### Task 9: Deploy to Amplify Hosting
 
-- [ ] **Step 1: Ask Arnav**, then create the public repo and push: `gh repo create clear-air-window --public --source . --push`.
+- [x] **Step 1: Ask Arnav**, then create the public repo and push: `gh repo create clear-air-window --public --source . --push`. (Done 19 Dec: Arnav created `ARSOULGOD/Clean-Air-Window`; `main` pushed at 90af29b.)
 - [ ] **Step 2 (Arnav):** In the Amplify console (`ap-south-1`): Create new app → GitHub → authorise → repo `clear-air-window`, branch `main` → deploy. The template's `amplify.yml` runs `npx ampx pipeline-deploy`.
 - [ ] **Step 3: Check:** the live URL works on a phone (location, preset switch, search). The console shows Amplify, AppSync, both Lambdas, the DynamoDB table and the EventBridge rule, ready for the video.
 
