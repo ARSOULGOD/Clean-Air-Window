@@ -5,7 +5,7 @@
 Built solo for WeMakeDevs x AWS WinterHacks (theme: helping people through winter).
 
 - Live app: https://main.d1u22p13iomi1o.amplifyapp.com
-- Demo video: _link added after upload_
+- Demo video: https://youtube.com/shorts/LeUYuazZYzs
 
 ## The problem
 

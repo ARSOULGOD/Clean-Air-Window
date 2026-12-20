@@ -292,11 +292,11 @@ Target: submit by Sun 20 Dec, 21:00 IST, leaving three hours of buffer before th
 
 **Submission checklist**
 
-- [ ] Repo is public; first commit is after 17 Dec 08:00 IST
-- [ ] Live URL works on a phone
-- [ ] Video is public or unlisted, under 3:00, shows AWS in use
-- [ ] Writeup lists AI tools used and credits Open-Meteo, CAMS and GeoNames
-- [ ] Student verification done
+- [x] Repo is public; first commit is after 17 Dec 08:00 IST
+- [x] Live URL works on a phone
+- [x] Video is public or unlisted, under 3:00, shows AWS in use
+- [x] Writeup lists AI tools used and credits Open-Meteo, CAMS and GeoNames
+- [x] Student verification done
 
 ## Calls made, risks and open items
 

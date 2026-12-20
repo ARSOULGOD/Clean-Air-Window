@@ -512,7 +512,7 @@ git commit -m "Add city search, loading/error/stale states and memory"
 
 - [x] **Step 1: Ask Arnav**, then create the public repo and push: `gh repo create clear-air-window --public --source . --push`. (Done 19 Dec: Arnav created `ARSOULGOD/Clean-Air-Window`; `main` pushed at 90af29b.)
 - [x] **Step 2 (Arnav):** In the Amplify console (`ap-south-1`): Create new app → GitHub → authorise → repo `clear-air-window`, branch `main` → deploy. The template's `amplify.yml` runs `npx ampx pipeline-deploy`.
-- [ ] **Step 3: Check:** the live URL works on a phone (location, preset switch, search). The console shows Amplify, AppSync, both Lambdas, the DynamoDB table and the EventBridge rule, ready for the video.
+- [x] **Step 3: Check:** the live URL works on a phone (location, preset switch, search). The console shows Amplify, AppSync, both Lambdas, the DynamoDB table and the EventBridge rule, ready for the video.
 
 ### Task 10: README writeup and submission
 
@@ -520,8 +520,8 @@ git commit -m "Add city search, loading/error/stale states and memory"
 - Modify: `README.md` (replace the template's)
 
 - [x] **Step 1:** Write the README: the problem, how it works (the spec's architecture diagram), where AWS fits (one line per service), AI tools used (Arnav fills in the specifics), credits (Open-Meteo, CAMS, GeoNames; CPCB breakpoints), how to run locally.
-- [ ] **Step 2:** Commit, ask Arnav, push.
-- [ ] **Step 3 (Arnav):** Video under 3:00 following the spec's outline, YouTube unlisted, link opened in a signed-out browser; submit through the WinterHacks form.
-- [ ] **Check:** every box of the spec's submission checklist is ticked.
+- [x] **Step 2:** Commit, ask Arnav, push.
+- [x] **Step 3 (Arnav):** Video under 3:00 following the spec's outline, YouTube unlisted, link opened in a signed-out browser; submit through the WinterHacks form.
+- [x] **Check:** every box of the spec's submission checklist is ticked.
 
 Out of scope unless everything above is done by Sun 12:00: the Bedrock tip (spec's stretch goal).
