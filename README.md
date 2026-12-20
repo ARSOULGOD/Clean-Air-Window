@@ -4,7 +4,7 @@
 
 Built solo for WeMakeDevs x AWS WinterHacks (theme: helping people through winter).
 
-- Live app: _link added after the Amplify deploy_
+- Live app: https://main.d1u22p13iomi1o.amplifyapp.com
 - Demo video: _link added after upload_
 
 ## The problem

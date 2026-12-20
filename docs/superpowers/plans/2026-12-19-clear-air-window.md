@@ -511,7 +511,7 @@ git commit -m "Add city search, loading/error/stale states and memory"
 ### Task 9: Deploy to Amplify Hosting
 
 - [x] **Step 1: Ask Arnav**, then create the public repo and push: `gh repo create clear-air-window --public --source . --push`. (Done 19 Dec: Arnav created `ARSOULGOD/Clean-Air-Window`; `main` pushed at 90af29b.)
-- [ ] **Step 2 (Arnav):** In the Amplify console (`ap-south-1`): Create new app → GitHub → authorise → repo `clear-air-window`, branch `main` → deploy. The template's `amplify.yml` runs `npx ampx pipeline-deploy`.
+- [x] **Step 2 (Arnav):** In the Amplify console (`ap-south-1`): Create new app → GitHub → authorise → repo `clear-air-window`, branch `main` → deploy. The template's `amplify.yml` runs `npx ampx pipeline-deploy`.
 - [ ] **Step 3: Check:** the live URL works on a phone (location, preset switch, search). The console shows Amplify, AppSync, both Lambdas, the DynamoDB table and the EventBridge rule, ready for the video.
 
 ### Task 10: README writeup and submission
